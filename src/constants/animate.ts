@@ -10,7 +10,7 @@ export const CSS_DEFAULT_VAL: Record<string, number> = {
 }
 
 /** 没有单位的 `CSS` 属性 */
-export const WITHOUT_UNITS = new Set([
+const WITHOUT_UNIT_PROPS = [
   'opacity',
   'lineHeight',
   'fontWeight',
@@ -31,7 +31,12 @@ export const WITHOUT_UNITS = new Set([
   'orphans',
   'widows',
   'zIndex',
-])
+]
+
+/** 判断 CSS 属性是否属于无单位属性 */
+export function isWithoutUnit(prop: string): boolean {
+  return WITHOUT_UNIT_PROPS.includes(prop)
+}
 
 /**
  * 常见transform属性的默认单位

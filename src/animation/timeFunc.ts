@@ -1,5 +1,24 @@
 import type { TimeFunc } from './types'
 
+function bounceOut(k: number) {
+  if (k < 1 / 2.75) {
+    return 7.5625 * k * k
+  }
+  else if (k < 2 / 2.75) {
+    return 7.5625 * (k -= 1.5 / 2.75) * k + 0.75
+  }
+  else if (k < 2.5 / 2.75) {
+    return 7.5625 * (k -= 2.25 / 2.75) * k + 0.9375
+  }
+  else {
+    return 7.5625 * (k -= 2.625 / 2.75) * k + 0.984375
+  }
+}
+
+function bounceIn(k: number) {
+  return 1 - bounceOut(1 - k)
+}
+
 /**
  * 贝塞尔曲线对象
  */
@@ -203,28 +222,13 @@ export const timeFunc = {
   /**
    * 弹跳效果
    */
-  bounceIn(k: number) {
-    return 1 - timeFunc.bounceOut(1 - k)
-  },
-  bounceOut(k: number) {
-    if (k < 1 / 2.75) {
-      return 7.5625 * k * k
-    }
-    else if (k < 2 / 2.75) {
-      return 7.5625 * (k -= 1.5 / 2.75) * k + 0.75
-    }
-    else if (k < 2.5 / 2.75) {
-      return 7.5625 * (k -= 2.25 / 2.75) * k + 0.9375
-    }
-    else {
-      return 7.5625 * (k -= 2.625 / 2.75) * k + 0.984375
-    }
-  },
+  bounceIn,
+  bounceOut,
   bounceInOut(k: number) {
     if (k < 0.5) {
-      return timeFunc.bounceIn(k * 2) * 0.5
+      return bounceIn(k * 2) * 0.5
     }
-    return timeFunc.bounceOut(k * 2 - 1) * 0.5 + 0.5
+    return bounceOut(k * 2 - 1) * 0.5 + 0.5
   },
 }
 

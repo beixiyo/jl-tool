@@ -42,7 +42,6 @@
       "src/math/index.ts",
       "src/net/index.ts",
       "src/plugins/index.ts",
-      "src/polyfill/index.ts",
       "src/shared/index.ts",
       "src/tools/arrTools.ts",
       "src/tools/Clock.ts",

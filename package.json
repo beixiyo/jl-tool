@@ -9,6 +9,10 @@
   "files": [
     "/dist"
   ],
+  "sideEffects": [
+    "./dist/sw/**",
+    "./dist/worklet/**"
+  ],
   "exports": {
     ".": {
       "require": {

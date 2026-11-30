@@ -1,5 +1,15 @@
 # 更新日志
 
+## 未发布
+
+### 破坏性改动
+
+- 入口不再自动补齐 `Array.prototype.at` `Promise.withResolvers`
+
+### 优化
+
+- ESM 裁剪未使用的 WebSocket；打字机效果不再依赖全局 `Promise.withResolvers`
+
 ## 6.0.0 - 2026-11-05
 
 ### 破坏性改动

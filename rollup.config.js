@@ -12,7 +12,12 @@ export default defineConfig([
     input: 'src/index.ts',
     output: [
       { file: 'dist/index.cjs', format: 'cjs' },
-      { file: 'dist/index.js', format: 'es' },
+      {
+        dir: 'dist',
+        format: 'es',
+        // 拆开 WS，避免 ES2020 降级产生的类初始化阻止消费端裁剪整个 WS 模块
+        manualChunks: { ws: ['src/net/WS/WS.ts'] },
+      },
     ],
     plugins: [
       ...getCommonPlugins(),

@@ -1,5 +1,3 @@
-import './polyfill'
-
 export * from '@/animation'
 export * from '@/canvas'
 export * from '@/channel'
@@ -11,8 +9,8 @@ export * from '@/deep'
 
 export * from '@/domTools'
 export * from '@/fileTool'
-export * from '@/markdown'
 export * from '@/indexedDB'
+export * from '@/markdown'
 
 export * from '@/math'
 export * from '@/net'

@@ -42,17 +42,22 @@ const TOKEN_RESOLVERS: Record<string, (info: DateInfo) => string> = {
   S: info => String(info.millisecond),
 }
 
+let cachedTokenRegex: RegExp | undefined
+
 /**
- * 匹配「转义字面量」或「token」的正则。
+ * 匹配「转义字面量」或「token」的正则（惰性构造，避免模块顶层副作用）。
  * - 转义字面量：单引号包裹的内容会原样输出，`''` 表示一个单引号
  * - token：按长度降序排列，保证 `yyyy` 优先于 `yy`、`MM` 优先于 `M`
  */
-const TOKEN_REGEX = new RegExp(
-  `'(?:[^']|'')*'|${Object.keys(TOKEN_RESOLVERS)
-    .sort((a, b) => b.length - a.length)
-    .join('|')}`,
-  'g',
-)
+function getTokenRegex(): RegExp {
+  cachedTokenRegex ??= new RegExp(
+    `'(?:[^']|'')*'|${Object.keys(TOKEN_RESOLVERS)
+      .sort((a, b) => b.length - a.length)
+      .join('|')}`,
+    'g',
+  )
+  return cachedTokenRegex
+}
 
 /**
  * 规范化格式化函数
@@ -63,8 +68,9 @@ export function normalizeFormatter(formatter: DateFormat): (info: DateInfo) => s
   if (isFn(formatter))
     return formatter
 
+  const tokenRegex = getTokenRegex()
   return (info: DateInfo) =>
-    formatter.replace(TOKEN_REGEX, (match) => {
+    formatter.replace(tokenRegex, (match) => {
       /** 转义字面量 */
       if (match.charCodeAt(0) === QUOTE) {
         if (match === '\'\'')

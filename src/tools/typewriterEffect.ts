@@ -1,3 +1,5 @@
+import { createPromiseWithResolvers } from '@/shared/createPromiseWithResolvers'
+
 /**
  * 模拟打字效果
  *
@@ -31,7 +33,7 @@ export function typewriterEffect(options: TypewriterEffectOptions): TypewriterEf
   let ended = !streaming
   let finished = false
   let interval: ReturnType<typeof setInterval> | undefined
-  const { resolve, promise } = Promise.withResolvers<void>()
+  const { promise, resolve } = createPromiseWithResolvers<void>()
 
   /** 处理页面可见性变化 */
   const handleVisibilityChange = () => {

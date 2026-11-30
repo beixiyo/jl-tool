@@ -10,7 +10,7 @@ import type {
   PcmCaptureState,
   PcmCaptureSummary,
 } from './types'
-import { PCM_CAPTURE_AUDIO_WORKLET_URL } from '@/browserAssetUrls'
+import { getPcmCaptureAudioWorkletUrl } from '@/browserAssetUrls'
 
 const DEFAULT_FRAME_DURATION_MS = 100
 const DEFAULT_LEVEL_INTERVAL_MS = 50
@@ -65,7 +65,7 @@ export class PcmCapture {
       this.formatValue = Object.freeze(normalizeFormat(this.options, context.sampleRate))
 
       const processorName = this.options.worklet?.processorName ?? DEFAULT_PCM_PROCESSOR_NAME
-      const moduleUrl = this.options.worklet?.moduleUrl ?? PCM_CAPTURE_AUDIO_WORKLET_URL
+      const moduleUrl = this.options.worklet?.moduleUrl ?? getPcmCaptureAudioWorkletUrl()
       await context.audioWorklet.addModule(String(moduleUrl))
       this.assertAlive()
 

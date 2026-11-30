@@ -4,7 +4,7 @@ import type {
   StreamDownloader,
   StreamDownloadServiceWorkerOptions,
 } from './types'
-import { STREAM_DOWNLOAD_SERVICE_WORKER_URL } from '@/browserAssetUrls'
+import { getStreamDownloadServiceWorkerUrl } from '@/browserAssetUrls'
 import { randomStr } from '@/tools/tools'
 import { createDownloadIframe, removeDownloadIframe } from './downloadIframe'
 import { createServiceWorkerDownloadClient } from './serviceWorkerClient'
@@ -78,7 +78,7 @@ function normalizeServiceWorkerOptions(
   const configured = opts.serviceWorker && typeof opts.serviceWorker === 'object'
     ? opts.serviceWorker
     : {}
-  const scriptUrl = configured.scriptUrl ?? STREAM_DOWNLOAD_SERVICE_WORKER_URL
+  const scriptUrl = configured.scriptUrl ?? getStreamDownloadServiceWorkerUrl()
 
   return {
     ...configured,

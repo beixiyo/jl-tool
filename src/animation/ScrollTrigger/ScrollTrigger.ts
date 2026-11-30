@@ -1,6 +1,6 @@
 import type { AnimationFrameId, AnimationFrameScheduler } from '../animationFrame'
 import type { Scroller, ScrollTriggerOptions, ScrollTriggerState } from './types'
-import { CSS_DEFAULT_VAL, WITHOUT_UNITS } from '@/constants'
+import { CSS_DEFAULT_VAL, isWithoutUnit } from '@/constants'
 import { clamp } from '@/math'
 import { isObj } from '@/shared/is'
 import { debounce, throttle } from '@/tools/timer'
@@ -515,7 +515,7 @@ export class ScrollTrigger implements Scroller {
             break
 
           default:
-            if (WITHOUT_UNITS.has(prop)) {
+            if (isWithoutUnit(prop)) {
               element.style[prop as any] = `${value}`
             }
             else {

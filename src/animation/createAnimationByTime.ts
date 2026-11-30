@@ -1,5 +1,5 @@
 import type { AnimationHandle, CreateAnimationByTimeConfig } from './types'
-import { CSS_DEFAULT_VAL, TRANSFORM_UNIT_MAP, WITHOUT_UNITS } from '@/constants'
+import { CSS_DEFAULT_VAL, isWithoutUnit, TRANSFORM_UNIT_MAP } from '@/constants'
 import { applyAnimation } from './applyAnimation'
 import { genTimeFunc } from './timeFunc'
 
@@ -297,7 +297,7 @@ function getStartValAndUnit(style: CSSStyleDeclaration, computedStyle: CSSStyleD
  * 获取属性的默认单位
  */
 function getDefaultUnit(prop: string): string {
-  if (WITHOUT_UNITS.has(prop)) {
+  if (isWithoutUnit(prop)) {
     return ''
   }
   return 'px'

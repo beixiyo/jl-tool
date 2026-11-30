@@ -16,18 +16,20 @@
  * const result = BinaryMetadataEncoder.decode<{ offset: number; type: string }>(encoded)
  * console.log(result.metadata); // { offset: 1024, type: "video" }
  * console.log(new Uint8Array(result.buffer)); // Uint8Array [1, 2, 3]
- *```
+ * ```
  */
 export class BinaryMetadataEncoder {
   /**
    * 配置选项
    */
-  public static readonly Config = {
-    MetaLengthType: {
-      Uint8: 1,
-      Uint16: 2,
-      Uint32: 4,
-    } as Record<MetaLengthType, number>,
+  public static get Config() {
+    return {
+      MetaLengthType: {
+        Uint8: 1,
+        Uint16: 2,
+        Uint32: 4,
+      } as Record<MetaLengthType, number>,
+    }
   }
 
   /**
@@ -103,7 +105,7 @@ export class BinaryMetadataEncoder {
   public static decode<T extends Record<string, any>>(
     combinedBuffer: ArrayBuffer,
     metaLengthType: MetaLengthType = 'Uint16',
-  ): { metadata: T, buffer: ArrayBuffer } {
+  ): { metadata: T; buffer: ArrayBuffer } {
     const view = new DataView(combinedBuffer)
     const lengthBytes = BinaryMetadataEncoder.Config.MetaLengthType[metaLengthType]
 
