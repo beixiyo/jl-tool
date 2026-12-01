@@ -297,6 +297,17 @@ Chromium 录出的 WebM 默认没有 Duration 元数据，`<audio>` 可能显示
 | [`doubleKeyDown`](https://github.com/beixiyo/jl-tool/blob/master/src/tools/eventTools.ts) | 双击键盘事件 |
 | [`typewriterEffect`](https://github.com/beixiyo/jl-tool/blob/master/src/tools/typewriterEffect.ts) | 模拟打字机效果 |
 
+### ⏳ 任务调度与模块预加载
+
+| 函数 | 说明 |
+|------|------|
+| [`scheduleTask`](https://github.com/beixiyo/jl-tool/blob/master/src/tools/scheduler/scheduleTask.ts) | 基于 `MessageChannel` 的 16ms 时间片分片调度，批量执行大量异步任务不阻塞主线程 |
+| [`scheduleBrowserIdleTask`](https://github.com/beixiyo/jl-tool/blob/master/src/tools/scheduler/browserIdle.ts) | 浏览器三级渐进空闲调度（`requestIdleCallback` → `scheduler.postTask` → `setTimeout`），返回幂等取消函数 |
+| [`isConstrainedNetwork`](https://github.com/beixiyo/jl-tool/blob/master/src/tools/scheduler/browserIdle.ts) | 检测省流模式（`saveData`）或 `slow-2g` / `2g` / `3g` 弱网 |
+| [`createModulePreloadScheduler`](https://github.com/beixiyo/jl-tool/blob/master/src/tools/scheduler/modulePreloader.ts) | 主线程与网络空闲双感知的串行模块预加载调度器，支持插队去重预热与自动解绑监听 |
+| [`runWhenEventLoopIdle`](https://github.com/beixiyo/jl-tool/blob/master/node/idleScheduler.ts) | `@jl-org/tool/node` — 基于 `eventLoopUtilization` 的 Node 事件循环空闲检测与超时兜底 |
+| [`createIdleTaskQueue`](https://github.com/beixiyo/jl-tool/blob/master/node/idleScheduler.ts) | `@jl-org/tool/node` — Node 串行空闲任务队列，前项异步完成后再探测下一轮空闲 |
+
 ### 🔧 环境变量管理 (Node.js)
 
 | 函数 | 说明 |

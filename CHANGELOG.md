@@ -1,14 +1,19 @@
 # 更新日志
 
-## 未发布
+## 6.2.0 - 2026-11-30
 
 ### 破坏性改动
 
 - 入口不再自动补齐 `Array.prototype.at` `Promise.withResolvers`
 
+### 新增
+
+- 浏览器端新增 `scheduleBrowserIdleTask`、`isConstrainedNetwork` 与 `createModulePreloadScheduler`（主线程与网络空闲双感知串行模块预加载调度器）
+- `@jl-org/tool/node` 新增 `runWhenEventLoopIdle` 与 `createIdleTaskQueue`（基于事件循环利用率的空闲调度与串行任务队列）
+
 ### 优化
 
-- ESM 裁剪未使用的 WebSocket；打字机效果不再依赖全局 `Promise.withResolvers`
+- ESM 裁剪未使用的顶层副作用
 
 ## 6.0.0 - 2026-11-05
 

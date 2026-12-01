@@ -297,6 +297,17 @@ WebM files recorded by Chromium carry no Duration metadata by default, so `<audi
 | [`doubleKeyDown`](https://github.com/beixiyo/jl-tool/blob/master/src/tools/eventTools.ts) | Double key press events |
 | [`typewriterEffect`](https://github.com/beixiyo/jl-tool/blob/master/src/tools/typewriterEffect.ts) | Simulate typewriter effect |
 
+### ⏳ Task Scheduling & Module Preloading
+
+| Function | Description |
+|----------|-------------|
+| [`scheduleTask`](https://github.com/beixiyo/jl-tool/blob/master/src/tools/scheduler/scheduleTask.ts) | Time-sliced async batch scheduler via `MessageChannel` (16ms frame budget) to keep the UI responsive |
+| [`scheduleBrowserIdleTask`](https://github.com/beixiyo/jl-tool/blob/master/src/tools/scheduler/browserIdle.ts) | Progressive browser idle scheduling (`requestIdleCallback` → `scheduler.postTask` → `setTimeout`) with idempotent cancel |
+| [`isConstrainedNetwork`](https://github.com/beixiyo/jl-tool/blob/master/src/tools/scheduler/browserIdle.ts) | Detect data-saver mode (`saveData`) or `slow-2g` / `2g` / `3g` constrained networks |
+| [`createModulePreloadScheduler`](https://github.com/beixiyo/jl-tool/blob/master/src/tools/scheduler/modulePreloader.ts) | Serial module preload scheduler aware of both main-thread and network idle windows, with deduplicated priority preloading |
+| [`runWhenEventLoopIdle`](https://github.com/beixiyo/jl-tool/blob/master/node/idleScheduler.ts) | `@jl-org/tool/node` — Node.js event loop idle detection via `eventLoopUtilization` with starvation timeout fallback |
+| [`createIdleTaskQueue`](https://github.com/beixiyo/jl-tool/blob/master/node/idleScheduler.ts) | `@jl-org/tool/node` — Serial Node.js idle task queue waiting for a fresh idle window after each async task settles |
+
 ### 🔧 Environment Variables (Node.js)
 
 | Function | Description |

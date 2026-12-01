@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { scheduleTask } from '@/tools/scheduleTask'
+import { scheduleTask } from '@/tools/scheduler'
 
 afterEach(() => {
   vi.restoreAllMocks()

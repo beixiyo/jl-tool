@@ -51,7 +51,7 @@
       "src/tools/domTools.ts",
       "src/tools/eventTools.ts",
       "src/tools/fileTools.ts",
-      "src/tools/scheduleTask.ts",
+      "src/tools/scheduler/index.ts",
       "src/tools/tools.ts",
       "src/tools/FakeProgress.ts",
       "src/webApi/index.ts"

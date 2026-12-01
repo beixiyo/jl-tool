@@ -29,7 +29,7 @@ export * from '@/tools/disableDebug'
 export * from '@/tools/FakeProgress'
 
 export * from '@/tools/preload'
-export * from '@/tools/scheduleTask'
+export * from '@/tools/scheduler'
 export * from '@/tools/StreamJsonParser'
 export * from '@/tools/StreamXmlParser'
 
