@@ -1,5 +1,16 @@
 # 更新日志
 
+## 6.3.0 - 2026-12-16
+
+### 破坏性改动
+
+- `LRUCache` 移除 `maxCacheLen` 实例属性，改为只读 `maxSize` 与 `setMaxSize()`
+
+### 新增
+
+- `LRUCache` 支持配置对象构造，新增 `maxSize`、`autoEvict`、`canEvict`、`onEvict` 选项（支持软上限与重入安全）
+- `LRUCache` 新增 `peek()`、`touch()`、`setMaxSize()`、`prune()`，以及 `set(key, value, { touch, evict })` 控制项
+
 ## 6.2.0 - 2026-11-30
 
 ### 破坏性改动

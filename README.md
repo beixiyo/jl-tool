@@ -678,14 +678,29 @@ await t.promise
 ```ts
 import { LRUCache } from '@jl-org/tool'
 
-/** 创建容量为100的LRU缓存 */
+/** 基础用法：创建容量为 100 的 LRU 缓存 */
 const cache = new LRUCache<string, any>(100)
-
-/** 设置缓存 */
 cache.set('user:1', { name: 'John', age: 30 })
-
-/** 获取缓存，会自动更新使用顺序 */
 const user = cache.get('user:1')
+
+/** 进阶用法：支持保护判断、淘汰通知、无副作用读写与按需裁剪 */
+const editingIds = new Set<string>(['user:1'])
+const managedCache = new LRUCache<string, { lastAccessAt: number }>({
+  maxSize: 2000,
+  canEvict: ({ key }) => !editingIds.has(key),
+  onEvict: ({ key, reason }) => console.log('evicted:', key, reason),
+})
+
+/** 仅读取或静默更新，不污染 LRU 顺序 */
+const meta = managedCache.peek('user:1')
+managedCache.set('user:1', { lastAccessAt: Date.now() }, { touch: false })
+managedCache.touch('user:1')
+
+/** 按自定义条件（如闲置超时）与容量主动裁剪 */
+managedCache.prune({
+  shouldEvict: ({ value }) => Date.now() - value.lastAccessAt > 600_000,
+  maxSize: managedCache.maxSize,
+})
 ```
 
 ### 📊 元数据与二进制混合编码

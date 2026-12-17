@@ -664,14 +664,29 @@ await t.promise
 ```ts
 import { LRUCache } from '@jl-org/tool'
 
-/** Create LRU cache with capacity of 100 */
+/** Basic usage: create an LRU cache with capacity 100 */
 const cache = new LRUCache<string, any>(100)
-
-/** Set cache */
 cache.set('user:1', { name: 'John', age: 30 })
-
-/** Get cache, automatically updates usage order */
 const user = cache.get('user:1')
+
+/** Advanced usage: eviction guard, eviction callback, non-refreshing access, and pruning */
+const editingIds = new Set<string>(['user:1'])
+const managedCache = new LRUCache<string, { lastAccessAt: number }>({
+  maxSize: 2000,
+  canEvict: ({ key }) => !editingIds.has(key),
+  onEvict: ({ key, reason }) => console.log('evicted:', key, reason),
+})
+
+/** Read or update without refreshing LRU recency */
+const meta = managedCache.peek('user:1')
+managedCache.set('user:1', { lastAccessAt: Date.now() }, { touch: false })
+managedCache.touch('user:1')
+
+/** Prune by custom predicate and/or capacity */
+managedCache.prune({
+  shouldEvict: ({ value }) => Date.now() - value.lastAccessAt > 600_000,
+  maxSize: managedCache.maxSize,
+})
 ```
 
 ### 📊 Metadata and Binary Data Encoding
