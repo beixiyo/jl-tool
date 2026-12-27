@@ -180,6 +180,111 @@ describe('createStreamDownloader Service Worker mode', () => {
   })
 })
 
+describe('createStreamDownloader fallback modes', () => {
+  afterEach(() => {
+    document.body.replaceChildren()
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  it('normalizes empty or parameterized mimeType before calling showSaveFilePicker', async () => {
+    const showSaveFilePicker = vi.fn(async () => ({
+      createWritable: async () => ({ write: vi.fn(), close: vi.fn(), abort: vi.fn() }),
+    }))
+    vi.stubGlobal('showSaveFilePicker', showSaveFilePicker)
+
+    const emptyMimeDownloader = await createStreamDownloader('archive.7z', {
+      mimeType: '' as any,
+      serviceWorker: false,
+    })
+    await emptyMimeDownloader.complete()
+
+    const parameterizedDownloader = await createStreamDownloader('notes.txt', {
+      mimeType: 'text/plain; charset=utf-8' as any,
+      serviceWorker: false,
+    })
+    await parameterizedDownloader.complete()
+
+    expect(showSaveFilePicker).toHaveBeenNthCalledWith(1, {
+      suggestedName: 'archive.7z',
+      types: [{
+        description: 'File',
+        accept: { 'application/octet-stream': ['.7z'] },
+      }],
+    })
+    expect(showSaveFilePicker).toHaveBeenNthCalledWith(2, {
+      suggestedName: 'notes.txt',
+      types: [{
+        description: 'File',
+        accept: { 'text/plain': ['.txt'] },
+      }],
+    })
+  })
+
+  it('omits types in showSaveFilePicker when filename has no valid extension', async () => {
+    const showSaveFilePicker = vi.fn(async () => ({
+      createWritable: async () => ({ write: vi.fn(), close: vi.fn(), abort: vi.fn() }),
+    }))
+    vi.stubGlobal('showSaveFilePicker', showSaveFilePicker)
+
+    const noExtDownloader = await createStreamDownloader('README', {
+      mimeType: '' as any,
+      serviceWorker: false,
+    })
+    await noExtDownloader.complete()
+
+    const dotFileDownloader = await createStreamDownloader('.env', {
+      mimeType: 'text/plain',
+      serviceWorker: false,
+    })
+    await dotFileDownloader.complete()
+
+    expect(showSaveFilePicker).toHaveBeenNthCalledWith(1, { suggestedName: 'README' })
+    expect(showSaveFilePicker).toHaveBeenNthCalledWith(2, { suggestedName: '.env' })
+  })
+
+  it('falls back to Blob download when showSaveFilePicker throws a non-AbortError', async () => {
+    const showSaveFilePicker = vi.fn(async () => {
+      throw new DOMException('Must be handling a user gesture', 'SecurityError')
+    })
+    const createObjectURL = vi.fn((_blob: Blob) => 'blob:fallback-test')
+    const revokeObjectURL = vi.fn()
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    const StubURL = Object.assign(class extends URL {}, { createObjectURL, revokeObjectURL })
+    vi.stubGlobal('showSaveFilePicker', showSaveFilePicker)
+    vi.stubGlobal('URL', StubURL)
+
+    const downloader = await createStreamDownloader('demo.bin', {
+      mimeType: '' as any,
+      serviceWorker: false,
+    })
+    await downloader.append(new TextEncoder().encode('payload'))
+    await downloader.complete()
+
+    expect(showSaveFilePicker).toHaveBeenCalledOnce()
+    expect(createObjectURL).toHaveBeenCalledOnce()
+    const createdBlob = createObjectURL.mock.calls[0][0] as Blob
+    expect(createdBlob.type).toBe('application/octet-stream')
+    expect(clickSpy).toHaveBeenCalledOnce()
+  })
+
+  it('rethrows AbortError without falling back to Blob download when user cancels picker', async () => {
+    const showSaveFilePicker = vi.fn(async () => {
+      throw new DOMException('The user aborted a request.', 'AbortError')
+    })
+    const createObjectURL = vi.fn(() => 'blob:should-not-happen')
+    const StubURL = Object.assign(class extends URL {}, { createObjectURL })
+    vi.stubGlobal('showSaveFilePicker', showSaveFilePicker)
+    vi.stubGlobal('URL', StubURL)
+
+    await expect(createStreamDownloader('demo.bin', {
+      serviceWorker: false,
+    })).rejects.toMatchObject({ name: 'AbortError' })
+
+    expect(createObjectURL).not.toHaveBeenCalled()
+  })
+})
+
 function createWorker(
   onRequest: (port: FakePort, request: ServiceWorkerRequest) => void,
 ) {

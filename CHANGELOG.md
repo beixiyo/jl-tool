@@ -1,5 +1,17 @@
 # 更新日志
 
+## 6.3.1 - 2026-12-27
+
+### 修复
+
+- `createStreamDownloader` 传入空字符串或空白 `mimeType` 时不再覆盖默认 `'application/octet-stream'`，避免 `showSaveFilePicker` 触发 `Invalid type`
+- `filePickerDownload` 清洗传给 `showSaveFilePicker` 的 MIME（去除 `;charset=...` 等参数并校验合法性）
+- `createStreamDownloader` 在 `showSaveFilePicker` 失败（非用户主动取消 `AbortError`）时降级为 `blobDownload`，不再直接抛错
+
+### 变更
+
+- `downloadByUrl` 释放 `blob:` URL 的默认延时从 `500ms` 调整为 `60000ms`，新增可选 `revokeDelayMs`
+
 ## 6.3.0 - 2026-12-16
 
 ### 破坏性改动

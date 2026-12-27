@@ -84,6 +84,7 @@ export async function downloadByUrl(
   const {
     matchProto = false,
     needClearObjectURL = false,
+    revokeDelayMs = 60_000,
   } = options || {}
 
   if (matchProto) {
@@ -99,10 +100,10 @@ export async function downloadByUrl(
   document.body.removeChild(a)
 
   if (needClearObjectURL) {
-    /** 解决移动端无法下载问题 */
+    /** 预留移动端下载确认与系统下载器接管窗口，避免 blob URL 过早失效 */
     setTimeout(() => {
       URL.revokeObjectURL(url)
-    }, 500)
+    }, revokeDelayMs)
   }
 }
 
@@ -423,4 +424,9 @@ interface DownloadOptions {
    * @default 'text/plain'
    */
   mimeType?: string
+  /**
+   * 自动释放 `blob:` URL 前的延时（毫秒），仅 `needClearObjectURL` 为 true 时生效
+   * @default 60000
+   */
+  revokeDelayMs?: number
 }
